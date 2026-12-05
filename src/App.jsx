@@ -336,10 +336,15 @@ const PROJECT_DATA = [
   },
   {
     title: "FilmFolks",
-    description: "A movie review platform where users can browse, review, and rate films with a modern UI.",
-    tech: ["React", "Node.js", "MongoDB"],
+    description: "Browse movies and TV shows, save a private watchlist, and join the conversation with comments and ratings.",
+    tech: ["React", "Node.js", "Firebase", "TMDB"],
     link: "https://github.com/BlxrryFxce17/FilmFolks",
-    images: []
+    liveLink: "https://film-folks.vercel.app/",
+    previewVideo: "/projects/filmfolks/preview.mp4",
+    previewRatio: "16 / 9",
+    previewAlt: "FilmFolks video preview scrolling from the featured movie through the catalog",
+    imageAlt: "FilmFolks homepage with a featured movie and film catalog",
+    images: ["/projects/filmfolks/poster.webp"]
   },
   {
     title: "AirCanvas",
