@@ -302,6 +302,7 @@ const PROJECT_DATA = [
     link: "https://github.com/BlxrryFxce17/Fabrica",
     liveLink: "https://fabrica-roan.vercel.app/",
     previewGif: "/projects/fabrica/preview.gif",
+    previewRatio: "700 / 481",
     previewAlt: "Fabrica walkthrough from the home page to the marketplace and a product detail",
     images: ["/projects/fabrica/current-home.webp", "/projects/fabrica/image.png", "/projects/fabrica/image copy.png"]
   },
@@ -312,6 +313,7 @@ const PROJECT_DATA = [
     link: "https://github.com/BlxrryFxce17/AI-Job-Finder",
     liveLink: "https://ai-job-finder-alpha.vercel.app",
     previewGif: "/projects/ai-job-finder/preview.gif",
+    previewRatio: "700 / 481",
     previewAlt: "AI Job Finder public landing page and its outreach features",
     images: ["/projects/ai-job-finder/public-home.webp", "/projects/ai-job-finder/image.png", "/projects/ai-job-finder/image copy.png", "/projects/ai-job-finder/image copy 2.png", "/projects/ai-job-finder/image copy 3.png"]
   },
@@ -321,6 +323,7 @@ const PROJECT_DATA = [
     tech: ["React", "JavaScript"],
     link: "https://github.com/BlxrryFxce17/RhythmRing",
     previewGif: "/projects/rhythmring/preview.gif",
+    previewRatio: "700 / 409",
     previewAlt: "RhythmRing sample rings and the Midnight Groove track arranger",
     images: ["/projects/RythmRing/image.png", "/projects/RythmRing/image copy.png", "/projects/RythmRing/image copy 3.png"]
   },
@@ -344,6 +347,7 @@ const PROJECT_DATA = [
     tech: ["Python", "OpenCV"],
     link: "https://github.com/BlxrryFxce17/AirCanvas",
     previewGif: "/projects/aircanvas/preview.gif",
+    previewRatio: "640 / 358",
     previewAlt: "AirCanvas drawing colorful shapes with scripted demo input",
     images: ["/projects/aircanvas/demo.webp"],
     imageAlt: "AirCanvas demo with colorful shapes drawn on the virtual whiteboard"
@@ -354,6 +358,7 @@ const PROJECT_DATA = [
     tech: ["Python", "NLP", "Hugging Face"],
     link: "https://github.com/BlxrryFxce17/AI-Grammar-Corrector",
     previewGif: "/projects/ai-grammar-corrector/preview.gif",
+    previewRatio: "700 / 313",
     previewAlt: "AI Grammar Corrector walkthrough of the editor and evaluation dashboard",
     images: ["/projects/ai-grammar-corrector/editor.png"],
     imageAlt: "AI Grammar Corrector editor with input and corrected-text panels"
@@ -361,7 +366,7 @@ const PROJECT_DATA = [
 ];
 
 const ProjectSlideshow = ({ project }) => {
-  const { images, title, imageAlt, previewGif, previewAlt } = project;
+  const { images, title, imageAlt, previewGif, previewAlt, previewRatio } = project;
   const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [previewFailed, setPreviewFailed] = useState(false);
   const showAnimation = Boolean(previewGif && playing && !previewFailed);
@@ -375,10 +380,10 @@ const ProjectSlideshow = ({ project }) => {
 
   return (
     <div className="project-preview">
-      <div className="tab-slideshow" data-cursor="project">
+      <div className="tab-slideshow" style={previewRatio ? { "--project-preview-ratio": previewRatio } : undefined} data-cursor="project">
         <img
           key={showAnimation ? previewGif : images[0]}
-          className="project-preview-media"
+          className={showAnimation ? "project-preview-media is-animated" : "project-preview-media"}
           src={showAnimation ? previewGif : images[0]}
           alt={showAnimation ? previewAlt : imageAlt ?? `${title} screenshot`}
           onError={showAnimation ? () => setPreviewFailed(true) : undefined}
