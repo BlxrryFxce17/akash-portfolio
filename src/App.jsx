@@ -308,14 +308,14 @@ const PROJECT_DATA = [
     description: "An AI-powered application that scrapes job postings and matches them to your resume.",
     tech: ["JavaScript", "AI"],
     link: "https://github.com/BlxrryFxce17/AI-Job-Finder",
-    liveLink: "https://ai-job-finder.vercel.app",
+    liveLink: "https://ai-job-finder-alpha.vercel.app",
     images: ["/projects/ai-job-finder/image.png", "/projects/ai-job-finder/image copy.png", "/projects/ai-job-finder/image copy 2.png", "/projects/ai-job-finder/image copy 3.png"]
   },
   {
-    title: "RythmRing",
+    title: "RhythmRing",
     description: "A rhythm and music exploration application.",
     tech: ["React", "JavaScript"],
-    link: "https://github.com/BlxrryFxce17/RythmRing",
+    link: "https://github.com/BlxrryFxce17/RhythmRing",
     images: ["/projects/RythmRing/image.png", "/projects/RythmRing/image copy.png", "/projects/RythmRing/image copy 3.png"]
   },
   {
@@ -323,33 +323,34 @@ const PROJECT_DATA = [
     description: "A React Native recipe app to search meals, view ingredients, and save favourites with Firebase auth.",
     tech: ["React Native", "TypeScript", "Firebase"],
     link: "https://github.com/BlxrryFxce17/MealQuest",
-    images: ["https://placehold.co/800x450/0f172a/fff?text=MealQuest"]
+    images: []
   },
   {
     title: "FilmFolks",
     description: "A movie review platform where users can browse, review, and rate films with a modern UI.",
     tech: ["React", "Node.js", "MongoDB"],
     link: "https://github.com/BlxrryFxce17/FilmFolks",
-    liveLink: "https://filmfolks-client.vercel.app",
-    images: ["https://placehold.co/800x450/0f172a/fff?text=FilmFolks"]
+    images: []
   },
   {
     title: "AirCanvas",
     description: "A computer vision application allowing users to draw in thin air using hand tracking gestures.",
     tech: ["Python", "OpenCV"],
     link: "https://github.com/BlxrryFxce17/AirCanvas",
-    images: ["https://placehold.co/800x450/0f172a/fff?text=AirCanvas"]
+    images: ["/projects/aircanvas/demo.webp"],
+    imageAlt: "AirCanvas demo with colorful shapes drawn on the virtual whiteboard"
   },
   {
     title: "AI Grammar Corrector",
     description: "A web app that uses NLP models to detect and correct grammar mistakes in user text.",
     tech: ["Python", "NLP", "Hugging Face"],
     link: "https://github.com/BlxrryFxce17/AI-Grammar-Corrector",
-    images: ["https://placehold.co/800x450/0f172a/fff?text=AI+Grammar+Corrector"]
+    images: ["/projects/ai-grammar-corrector/editor.png"],
+    imageAlt: "AI Grammar Corrector editor with input and corrected-text panels"
   }
 ];
 
-const ProjectSlideshow = ({ images, title }) => {
+const ProjectSlideshow = ({ images, title, imageAlt }) => {
   const [currentImgIndex, setCurrentImgIndex] = useState(0);
 
   useEffect(() => {
@@ -366,7 +367,7 @@ const ProjectSlideshow = ({ images, title }) => {
         <img
           key={idx}
           src={imgSrc}
-          alt={`${title} Slide ${idx}`}
+          alt={imageAlt ?? `${title} screenshot ${idx + 1}`}
           style={{
             position: idx === 0 ? 'relative' : 'absolute',
             top: 0,
@@ -375,7 +376,7 @@ const ProjectSlideshow = ({ images, title }) => {
             transition: 'opacity 0.8s ease-in-out',
             width: '100%',
             height: '100%',
-            objectFit: 'cover'
+            objectFit: 'contain'
           }}
         />
       ))}
@@ -414,9 +415,11 @@ const ProjectsTabs = () => {
               transition={{ duration: 0.3 }}
               style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}
             >
-              <div className="tab-slideshow" data-cursor="project">
-                <ProjectSlideshow images={activeProject.images} title={activeProject.title} />
-              </div>
+              {activeProject.images.length > 0 && (
+                <div className="tab-slideshow" data-cursor="project">
+                  <ProjectSlideshow images={activeProject.images} title={activeProject.title} imageAlt={activeProject.imageAlt} />
+                </div>
+              )}
               <div className="tab-details">
                 <h3>{activeProject.title}</h3>
                 <p>{activeProject.description}</p>
@@ -1096,7 +1099,7 @@ const Home = () => {
             <motion.div className="project-card" key={index} variants={fadeUpVariants} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }}>
               <div className="card-spotlight"></div>
               <div className="project-image-placeholder">
-                <img src={project.images[0]} alt={project.title} />
+                <img src={project.images[0]} alt={project.imageAlt ?? `${project.title} screenshot`} />
               </div>
               <div className="project-content">
                 <h3>{project.title}</h3>

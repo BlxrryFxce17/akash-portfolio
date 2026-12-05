@@ -1954,6 +1954,12 @@ nav a:hover {
     border: 1px solid #1f1f1f;
 }
 
+.tab-slideshow .focus-slideshow {
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+}
+
 .tab-details h3 {
     font-size: 2rem;
     color: #ededed;
