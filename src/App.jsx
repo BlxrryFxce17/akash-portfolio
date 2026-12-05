@@ -300,8 +300,10 @@ const PROJECT_DATA = [
     description: "A modern B2B textile marketplace connecting buyers and suppliers with real-time inventory management.",
     tech: ["React", "JavaScript", "Node.js"],
     link: "https://github.com/BlxrryFxce17/Fabrica",
-    liveLink: "https://fabrica-iota.vercel.app",
-    images: ["/projects/fabrica/image.png", "/projects/fabrica/image copy.png"]
+    liveLink: "https://fabrica-roan.vercel.app/",
+    previewGif: "/projects/fabrica/preview.gif",
+    previewAlt: "Fabrica walkthrough from the home page to the marketplace and a product detail",
+    images: ["/projects/fabrica/current-home.webp", "/projects/fabrica/image.png", "/projects/fabrica/image copy.png"]
   },
   {
     title: "AI Job Finder",
@@ -309,13 +311,17 @@ const PROJECT_DATA = [
     tech: ["JavaScript", "AI"],
     link: "https://github.com/BlxrryFxce17/AI-Job-Finder",
     liveLink: "https://ai-job-finder-alpha.vercel.app",
-    images: ["/projects/ai-job-finder/image.png", "/projects/ai-job-finder/image copy.png", "/projects/ai-job-finder/image copy 2.png", "/projects/ai-job-finder/image copy 3.png"]
+    previewGif: "/projects/ai-job-finder/preview.gif",
+    previewAlt: "AI Job Finder public landing page and its outreach features",
+    images: ["/projects/ai-job-finder/public-home.webp", "/projects/ai-job-finder/image.png", "/projects/ai-job-finder/image copy.png", "/projects/ai-job-finder/image copy 2.png", "/projects/ai-job-finder/image copy 3.png"]
   },
   {
     title: "RhythmRing",
     description: "A rhythm and music exploration application.",
     tech: ["React", "JavaScript"],
     link: "https://github.com/BlxrryFxce17/RhythmRing",
+    previewGif: "/projects/rhythmring/preview.gif",
+    previewAlt: "RhythmRing sample rings and the Midnight Groove track arranger",
     images: ["/projects/RythmRing/image.png", "/projects/RythmRing/image copy.png", "/projects/RythmRing/image copy 3.png"]
   },
   {
@@ -337,6 +343,8 @@ const PROJECT_DATA = [
     description: "A computer vision application allowing users to draw in thin air using hand tracking gestures.",
     tech: ["Python", "OpenCV"],
     link: "https://github.com/BlxrryFxce17/AirCanvas",
+    previewGif: "/projects/aircanvas/preview.gif",
+    previewAlt: "AirCanvas drawing colorful shapes with scripted demo input",
     images: ["/projects/aircanvas/demo.webp"],
     imageAlt: "AirCanvas demo with colorful shapes drawn on the virtual whiteboard"
   },
@@ -345,41 +353,47 @@ const PROJECT_DATA = [
     description: "A web app that uses NLP models to detect and correct grammar mistakes in user text.",
     tech: ["Python", "NLP", "Hugging Face"],
     link: "https://github.com/BlxrryFxce17/AI-Grammar-Corrector",
+    previewGif: "/projects/ai-grammar-corrector/preview.gif",
+    previewAlt: "AI Grammar Corrector walkthrough of the editor and evaluation dashboard",
     images: ["/projects/ai-grammar-corrector/editor.png"],
     imageAlt: "AI Grammar Corrector editor with input and corrected-text panels"
   }
 ];
 
-const ProjectSlideshow = ({ images, title, imageAlt }) => {
-  const [currentImgIndex, setCurrentImgIndex] = useState(0);
+const ProjectSlideshow = ({ project }) => {
+  const { images, title, imageAlt, previewGif, previewAlt } = project;
+  const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [previewFailed, setPreviewFailed] = useState(false);
+  const showAnimation = Boolean(previewGif && playing && !previewFailed);
 
   useEffect(() => {
-    if (!images || images.length <= 1) return;
-    const interval = setInterval(() => {
-      setCurrentImgIndex((prev) => (prev + 1) % images.length);
-    }, 3000);
-    return () => clearInterval(interval);
-  }, [images]);
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const syncMotion = (event) => setPlaying(!event.matches);
+    preference.addEventListener('change', syncMotion);
+    return () => preference.removeEventListener('change', syncMotion);
+  }, []);
 
   return (
-    <div className="focus-slideshow">
-      {images.map((imgSrc, idx) => (
+    <div className="project-preview">
+      <div className="tab-slideshow" data-cursor="project">
         <img
-          key={idx}
-          src={imgSrc}
-          alt={imageAlt ?? `${title} screenshot ${idx + 1}`}
-          style={{
-            position: idx === 0 ? 'relative' : 'absolute',
-            top: 0,
-            left: 0,
-            opacity: currentImgIndex === idx ? 1 : 0,
-            transition: 'opacity 0.8s ease-in-out',
-            width: '100%',
-            height: '100%',
-            objectFit: 'contain'
-          }}
+          key={showAnimation ? previewGif : images[0]}
+          className="project-preview-media"
+          src={showAnimation ? previewGif : images[0]}
+          alt={showAnimation ? previewAlt : imageAlt ?? `${title} screenshot`}
+          onError={showAnimation ? () => setPreviewFailed(true) : undefined}
         />
-      ))}
+      </div>
+      {previewGif && !previewFailed && (
+        <button
+          type="button"
+          className="project-preview-control"
+          onClick={() => setPlaying((value) => !value)}
+          data-cursor="magnetic"
+        >
+          {showAnimation ? 'Pause preview' : 'Play preview'}
+        </button>
+      )}
     </div>
   );
 };
@@ -415,11 +429,7 @@ const ProjectsTabs = () => {
               transition={{ duration: 0.3 }}
               style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}
             >
-              {activeProject.images.length > 0 && (
-                <div className="tab-slideshow" data-cursor="project">
-                  <ProjectSlideshow images={activeProject.images} title={activeProject.title} imageAlt={activeProject.imageAlt} />
-                </div>
-              )}
+              {activeProject.images.length > 0 && <ProjectSlideshow project={activeProject} />}
               <div className="tab-details">
                 <h3>{activeProject.title}</h3>
                 <p>{activeProject.description}</p>
