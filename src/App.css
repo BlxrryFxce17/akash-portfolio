@@ -1954,7 +1954,7 @@ nav a:hover {
     border: 1px solid #1f1f1f;
 }
 
-.project-preview .tab-slideshow {
+.tab-slideshow.project-preview {
     height: auto;
     aspect-ratio: var(--project-preview-ratio, 16 / 9);
     background: #050505;
@@ -1971,30 +1971,11 @@ nav a:hover {
     object-fit: cover;
 }
 
-.project-preview-control {
-    align-self: flex-end;
-    margin-top: 0.65rem;
-    min-height: 2.75rem;
-    padding: 0.45rem 0.9rem;
-    border: 1px solid #53535a;
-    border-radius: 8px;
-    background: #17171c;
-    color: #eee;
-    font: inherit;
-    font-size: 0.875rem;
+.project-preview[role="button"] {
     cursor: pointer;
 }
 
-.project-preview {
-    display: flex;
-    flex-direction: column;
-}
-
-.project-preview-control:hover {
-    background: #272732;
-}
-
-.project-preview-control:focus-visible {
+.project-preview[role="button"]:focus-visible {
     outline: 2px solid #a78bfa;
     outline-offset: 3px;
 }

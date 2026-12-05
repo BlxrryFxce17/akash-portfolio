@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, useScroll, useMotionValueEvent, useTransform, useMotionValue, useSpring, AnimatePresence } from 'framer-motion';
 import { BrowserRouter as Router, Routes, Route, Link, useLocation } from 'react-router-dom';
 
@@ -301,8 +301,8 @@ const PROJECT_DATA = [
     tech: ["React", "JavaScript", "Node.js"],
     link: "https://github.com/BlxrryFxce17/Fabrica",
     liveLink: "https://fabrica-roan.vercel.app/",
-    previewGif: "/projects/fabrica/preview.gif",
-    previewRatio: "700 / 481",
+    previewVideo: "/projects/fabrica/preview.mp4",
+    previewRatio: "800 / 550",
     previewAlt: "Fabrica walkthrough from the home page to the marketplace and a product detail",
     images: ["/projects/fabrica/current-home.webp", "/projects/fabrica/image.png", "/projects/fabrica/image copy.png"]
   },
@@ -312,8 +312,8 @@ const PROJECT_DATA = [
     tech: ["JavaScript", "AI"],
     link: "https://github.com/BlxrryFxce17/AI-Job-Finder",
     liveLink: "https://ai-job-finder-alpha.vercel.app",
-    previewGif: "/projects/ai-job-finder/preview.gif",
-    previewRatio: "700 / 481",
+    previewVideo: "/projects/ai-job-finder/preview.mp4",
+    previewRatio: "800 / 550",
     previewAlt: "AI Job Finder public landing page and its outreach features",
     images: ["/projects/ai-job-finder/public-home.webp", "/projects/ai-job-finder/image.png", "/projects/ai-job-finder/image copy.png", "/projects/ai-job-finder/image copy 2.png", "/projects/ai-job-finder/image copy 3.png"]
   },
@@ -322,8 +322,8 @@ const PROJECT_DATA = [
     description: "A rhythm and music exploration application.",
     tech: ["React", "JavaScript"],
     link: "https://github.com/BlxrryFxce17/RhythmRing",
-    previewGif: "/projects/rhythmring/preview.gif",
-    previewRatio: "700 / 409",
+    previewVideo: "/projects/rhythmring/preview.mp4",
+    previewRatio: "800 / 468",
     previewAlt: "RhythmRing sample rings and the Midnight Groove track arranger",
     images: ["/projects/RythmRing/image.png", "/projects/RythmRing/image copy.png", "/projects/RythmRing/image copy 3.png"]
   },
@@ -346,7 +346,7 @@ const PROJECT_DATA = [
     description: "A computer vision application allowing users to draw in thin air using hand tracking gestures.",
     tech: ["Python", "OpenCV"],
     link: "https://github.com/BlxrryFxce17/AirCanvas",
-    previewGif: "/projects/aircanvas/preview.gif",
+    previewVideo: "/projects/aircanvas/preview.mp4",
     previewRatio: "640 / 358",
     previewAlt: "AirCanvas drawing colorful shapes with scripted demo input",
     images: ["/projects/aircanvas/demo.webp"],
@@ -357,8 +357,8 @@ const PROJECT_DATA = [
     description: "A web app that uses NLP models to detect and correct grammar mistakes in user text.",
     tech: ["Python", "NLP", "Hugging Face"],
     link: "https://github.com/BlxrryFxce17/AI-Grammar-Corrector",
-    previewGif: "/projects/ai-grammar-corrector/preview.gif",
-    previewRatio: "700 / 313",
+    previewVideo: "/projects/ai-grammar-corrector/preview.mp4",
+    previewRatio: "864 / 390",
     previewAlt: "AI Grammar Corrector walkthrough of the editor and evaluation dashboard",
     images: ["/projects/ai-grammar-corrector/editor.png"],
     imageAlt: "AI Grammar Corrector editor with input and corrected-text panels"
@@ -366,38 +366,60 @@ const PROJECT_DATA = [
 ];
 
 const ProjectSlideshow = ({ project }) => {
-  const { images, title, imageAlt, previewGif, previewAlt, previewRatio } = project;
-  const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const { images, title, imageAlt, previewVideo, previewAlt, previewRatio } = project;
+  const videoRef = useRef(null);
+  const [reducedMotion, setReducedMotion] = useState(
+    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
   const [previewFailed, setPreviewFailed] = useState(false);
-  const showAnimation = Boolean(previewGif && playing && !previewFailed);
+  const showVideo = Boolean(previewVideo && !reducedMotion && !previewFailed);
 
   useEffect(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const syncMotion = (event) => setPlaying(!event.matches);
+    const syncMotion = (event) => setReducedMotion(event.matches);
     preference.addEventListener('change', syncMotion);
     return () => preference.removeEventListener('change', syncMotion);
   }, []);
 
+  const togglePlayback = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) video.play().catch(() => {});
+    else video.pause();
+  };
+
   return (
-    <div className="project-preview">
-      <div className="tab-slideshow" style={previewRatio ? { "--project-preview-ratio": previewRatio } : undefined} data-cursor="project">
-        <img
-          key={showAnimation ? previewGif : images[0]}
-          className={showAnimation ? "project-preview-media is-animated" : "project-preview-media"}
-          src={showAnimation ? previewGif : images[0]}
-          alt={showAnimation ? previewAlt : imageAlt ?? `${title} screenshot`}
-          onError={showAnimation ? () => setPreviewFailed(true) : undefined}
+    <div
+      className="tab-slideshow project-preview"
+      style={previewRatio ? { "--project-preview-ratio": previewRatio } : undefined}
+      data-cursor="project"
+      role={showVideo ? "button" : undefined}
+      aria-label={showVideo ? `${previewAlt ?? `${title} preview`}. Toggle playback.` : undefined}
+      tabIndex={showVideo ? 0 : undefined}
+      onClick={showVideo ? togglePlayback : undefined}
+      onKeyDown={showVideo ? (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          togglePlayback();
+        }
+      } : undefined}
+    >
+      {showVideo ? (
+        <video
+          ref={videoRef}
+          className="project-preview-media is-animated"
+          src={previewVideo}
+          poster={images[0]}
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="metadata"
+          onError={() => setPreviewFailed(true)}
+          aria-hidden="true"
         />
-      </div>
-      {previewGif && !previewFailed && (
-        <button
-          type="button"
-          className="project-preview-control"
-          onClick={() => setPlaying((value) => !value)}
-          data-cursor="magnetic"
-        >
-          {showAnimation ? 'Pause preview' : 'Play preview'}
-        </button>
+      ) : (
+        <img className="project-preview-media" src={images[0]} alt={imageAlt ?? `${title} screenshot`} />
       )}
     </div>
   );
