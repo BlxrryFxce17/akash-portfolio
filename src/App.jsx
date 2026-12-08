@@ -362,6 +362,7 @@ const PROJECT_DATA = [
     description: "A web app that uses NLP models to detect and correct grammar mistakes in user text.",
     tech: ["Python", "NLP", "Hugging Face"],
     link: "https://github.com/BlxrryFxce17/AI-Grammar-Corrector",
+    liveLink: "https://akash-ai-grammar-main.streamlit.app/",
     previewVideo: "/projects/ai-grammar-corrector/preview.mp4",
     previewRatio: "864 / 390",
     previewAlt: "AI Grammar Corrector walkthrough of the editor and evaluation dashboard",
